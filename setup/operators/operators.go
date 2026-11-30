@@ -39,7 +39,6 @@ var Templates = []string{
 	"cnv.yaml",
 	"openshift-lightspeed.yaml",
 	"rhoai.yaml",
-	"kiali.yaml", // OSD comes with an operator that creates CSVs in all namespaces so kiali is being used in this case to mimic the behaviour on OCP clusters
 }
 
 // PostInstallTemplates are applied after operator installation completes.
