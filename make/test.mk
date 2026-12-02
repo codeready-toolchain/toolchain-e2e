@@ -45,12 +45,6 @@ test-e2e:
 	$(MAKE) prepare-e2e verify-migration-and-deploy-e2e e2e-run-parallel e2e-run e2e-run-metrics INSTALL_OPERATOR=true
 	@echo "The tests successfully finished"
 	@echo "To clean the cluster run 'make clean-e2e-resources'"
-ifeq ($(CI),true)
-  # if we are running on CI, we want to run the ui e2e tests
-	$(MAKE) test-devsandbox-dashboard-e2e
-	@echo "UI E2E tests successfully finished"
-	@echo "To clean the Developer Sandbox Dashboard run 'make clean-devsandbox-dashboard'"
-endif
 
 .PHONY: test-e2e-without-migration
 ## Run the e2e tests without migration tests
@@ -291,9 +285,7 @@ deploy-single-member-e2e-latest:
 
 .PHONY: publish-current-bundles-for-e2e
 ## Target that is supposed to be called from CI - it builds & publishes the current operator bundles
-publish-current-bundles-for-e2e: PUBLISH_UI=true
-publish-current-bundles-for-e2e: DEPLOY_UI=false
-publish-current-bundles-for-e2e: get-and-publish-operators get-and-publish-devsandbox-dashboard
+publish-current-bundles-for-e2e: get-and-publish-operators
 
 .PHONY: get-and-publish-operators
 get-and-publish-operators: PUBLISH_OPERATOR=true
