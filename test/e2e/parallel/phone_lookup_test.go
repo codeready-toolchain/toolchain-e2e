@@ -20,12 +20,11 @@ import (
 //
 // Magic numbers used:
 //
-//	+441234567890 → high risk, not blocked, score 2
-//	+441234567891 → high risk, blocked, score 34
+//	+911234567891 → high risk, blocked, score 36
 //	+911234567890 → low risk, not blocked, score 2
 const (
-	twilioMagicPhoneHighRisk        = "1234567890" // +44 prefix → high risk, not blocked
-	twilioMagicPhoneHighRiskBlocked = "1234567891" // +44 prefix → high risk, blocked
+	twilioMagicPhoneHighRisk        = "1234567890" // +91 prefix → low risk, not blocked
+	twilioMagicPhoneHighRiskBlocked = "1234567891" // +91 prefix → high risk, blocked
 	usTestPhone                     = "2025550123" // +1 prefix → fictional NANPA 555-01XX range, safe with test credentials
 )
 
@@ -43,7 +42,7 @@ func TestPhoneLookupMode(t *testing.T) {
 		// when
 		NewHTTPRequest(t).
 			InvokeEndpoint("PUT", route+"/api/v1/signup/verification", token,
-				fmt.Sprintf(`{ "country_code":"+44", "phone_number":"%s" }`, twilioMagicPhoneHighRiskBlocked), http.StatusNoContent)
+				fmt.Sprintf(`{ "country_code":"+91", "phone_number":"%s" }`, twilioMagicPhoneHighRiskBlocked), http.StatusNoContent)
 
 		// then — verification code is set and lookup details are recorded
 		userSignup, err := hostAwait.WaitForUserSignup(t, userSignup.Name,
@@ -78,7 +77,7 @@ func TestPhoneLookupMode(t *testing.T) {
 		// when
 		responseMap := NewHTTPRequest(t).
 			InvokeEndpoint("PUT", route+"/api/v1/signup/verification", token,
-				fmt.Sprintf(`{ "country_code":"+44", "phone_number":"%s" }`, twilioMagicPhoneHighRiskBlocked), http.StatusForbidden).
+				fmt.Sprintf(`{ "country_code":"+91", "phone_number":"%s" }`, twilioMagicPhoneHighRiskBlocked), http.StatusForbidden).
 			UnmarshalMap()
 
 		// then
