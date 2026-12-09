@@ -2,7 +2,7 @@ module github.com/codeready-toolchain/toolchain-e2e
 
 go 1.26.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/codeready-toolchain/api v0.0.0-20261124082612-04e0e4655cee
