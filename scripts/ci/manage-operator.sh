@@ -49,8 +49,22 @@ push_image() {
     IMAGE_LOC=quay.io/codeready-toolchain/${REPOSITORY_NAME}:${GIT_COMMIT_ID}
     if is_provided_or_paired; then
         IMAGE_BUILDER=${IMAGE_BUILDER:-"podman"}
-        make -C ${REPOSITORY_PATH} ${IMAGE_BUILDER}-push QUAY_NAMESPACE=${QUAY_NAMESPACE} IMAGE_TAG=${TAGS}
         IMAGE_LOC=quay.io/${QUAY_NAMESPACE}/${REPOSITORY_NAME}:${TAGS}
+        # The build job has no Quay token. Build the image and record the tag.
+        # The push job sends it to Quay. podman-image also builds the member webhook.
+        if [[ "${E2E_BUILD_ONLY:-}" == "true" ]]; then
+            if [[ -z "${E2E_IMAGE_LIST:-}" ]]; then
+                echo "e2e build did not receive the image list path" >&2
+                exit 1
+            fi
+            make -C ${REPOSITORY_PATH} ${IMAGE_BUILDER}-image QUAY_NAMESPACE=${QUAY_NAMESPACE} IMAGE_TAG=${TAGS}
+            printf '%s\n' "${IMAGE_LOC}" >> "${E2E_IMAGE_LIST}"
+            if [[ "${REPOSITORY_NAME}" == "member-operator" ]]; then
+                printf '%s\n' "quay.io/${QUAY_NAMESPACE}/${REPOSITORY_NAME}-webhook:${TAGS}" >> "${E2E_IMAGE_LIST}"
+            fi
+        else
+            make -C ${REPOSITORY_PATH} ${IMAGE_BUILDER}-push QUAY_NAMESPACE=${QUAY_NAMESPACE} IMAGE_TAG=${TAGS}
+        fi
     fi
 }
 
